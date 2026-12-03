@@ -40,13 +40,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          build_type=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>/dev/null || true)
+          build_type=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>&1) || build_type="not enabled ($build_type)"
           if [ "$build_type" = "workflow" ]; then
             echo "enabled=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           echo "enabled=false" >> "$GITHUB_OUTPUT"
-          message="GitHub Pages is not set to deploy from GitHub Actions. Open Settings > Pages, set Source to GitHub Actions and run this workflow again."
+          message="GitHub Pages is not set to deploy from GitHub Actions (current source: $build_type). Open Settings > Pages, set Source to GitHub Actions and run this workflow again."
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
             echo "::error title=GitHub Pages is not configured::$message"
             exit 1
