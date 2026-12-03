@@ -40,7 +40,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          build_type=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>&1) || build_type="not enabled ($build_type)"
+          if ! build_type=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>&1); then
+            case "$build_type" in
+              *"Not Found"*) build_type="not enabled" ;;
+              *) build_type="unknown, $(printf '%s' "$build_type" | tail -n 1)" ;;
+            esac
+          fi
           if [ "$build_type" = "workflow" ]; then
             echo "enabled=true" >> "$GITHUB_OUTPUT"
             exit 0
